@@ -320,10 +320,12 @@ def main():
                 loss = loss_fct(
                     shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1)
                 )
-                neg_log_likelihood = loss.float() * model.seqlen
+                neg_log_likelihood = loss.float() * shift_labels.numel()
                 nlls.append(neg_log_likelihood)
 
-            ppl = torch.exp(torch.stack(nlls).sum() / (nsamples * model.seqlen))
+            ppl = torch.exp(
+                torch.stack(nlls).sum() / (nsamples * (model.seqlen - 1))
+            )
             print(ppl.item())
 
             results = {"ppl": ppl.item()}
