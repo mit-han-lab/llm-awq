@@ -24,12 +24,11 @@ def auto_clip_layer(
     w = w.reshape(w.shape[0], 1, -1, group_size)
 
     oc_batch_size = 256 if w.shape[0] % 256 == 0 else 64  # prevent OOM
-    assert w.shape[0] % oc_batch_size == 0
     w_all = w
     best_max_val_all = []
 
-    for i_b in range(w.shape[0] // oc_batch_size):
-        w = w_all[i_b * oc_batch_size : (i_b + 1) * oc_batch_size]
+    for start in range(0, w_all.shape[0], oc_batch_size):
+        w = w_all[start : start + oc_batch_size]
 
         org_max_val = w.abs().amax(dim=-1, keepdim=True)  # co, 1, n_group, 1
 
